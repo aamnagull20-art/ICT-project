@@ -4,19 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Home · Cosmic World</title>
-<!--
-  Cosmic World — single-file version
-  Organised from: index.html, planets.html, galaxies.html, exploration.html,
-                  gallery.html, contact.html, style.css, site.js
-  1. <style>  = style.css
-  2. <header> = shared header (was repeated in every page, kept once)
-  3. <main>   = the six pages, one .page block each; nav links switch pages
-  4. <footer> = shared footer (Home originally had none, so it hides there)
-  5. <script> = site.js, plus a small page-switching router at the end
-  Note: images are still loaded from the images/ folder next to this file.
--->
+
 <style>
-/* ================= style.css ================= */
+
 *{box-sizing:border-box}
 body{overflow-x:clip;--accent:#ff915f;margin:auto;width:min(88%,1380px);background:#08090e url(images/stars.svg);color:#faf9f7;font:16px Arial,sans-serif;color-scheme:dark}
 button,input,textarea{font:inherit;color:inherit}
@@ -138,7 +128,7 @@ header{padding:16px 0}
 .page:not(.page-home)>section:first-child{padding:30px 20px}
 h2{font-size:26px}
 }
-/* Added for the single-file version: only one page shows at a time. */
+
 .page[hidden]{display:none}
 
 </style>
@@ -153,7 +143,7 @@ h2{font-size:26px}
 <a href="#gallery">Gallery</a>
 <a href="#contact">Contact ↗</a></nav></header>
 <main>
-    <!-- ===== index.html : Home page ===== -->
+ 
     <div class="page page-home" data-page="home" data-title="Home · Cosmic World">
 <section class="stage">
 <div class="copy" aria-live="polite">
@@ -167,7 +157,7 @@ h2{font-size:26px}
 </section>
 <section class="selector"><div class="label">Select planet</div><div class="rail"></div></section>
     </div>
-    <!-- ===== planets.html : Planets page ===== -->
+ 
     <div class="page page-planets" data-page="planets" data-title="Planets · Cosmic World" hidden>
 <section>
     <h1>The Solar System</h1>
@@ -380,7 +370,6 @@ h2{font-size:26px}
     </div>
 </section>
     </div>
-    <!-- ===== galaxies.html : Galaxies page ===== -->
     <div class="page page-galaxies" data-page="galaxies" data-title="Galaxies · Cosmic World" hidden>
 <section>
 
@@ -559,7 +548,7 @@ h2{font-size:26px}
 
 </section>
     </div>
-    <!-- ===== exploration.html : Exploration page ===== -->
+
     <div class="page page-exploration" data-page="exploration" data-title="Exploration · Cosmic World" hidden>
 <section>
 
@@ -692,7 +681,7 @@ h2{font-size:26px}
 
 </section>
     </div>
-    <!-- ===== gallery.html : Gallery page ===== -->
+
     <div class="page page-gallery" data-page="gallery" data-title="Gallery · Cosmic World" hidden>
 <section>
 
@@ -777,7 +766,7 @@ h2{font-size:26px}
   </div>
 </dialog>
     </div>
-    <!-- ===== contact.html : Contact page ===== -->
+
     <div class="page page-contact" data-page="contact" data-title="Contact · Cosmic World" hidden>
 <section>
 
@@ -823,13 +812,12 @@ h2{font-size:26px}
 </main>
 <footer id="site-footer" hidden>© 2026 Cosmic World <a href="#">Back to top ↑</a></footer>
 <script>
-/* ================= site.js ================= */
+
 const $ = selector => document.querySelector(selector)
 $('.menu').onclick = event => {
   event.currentTarget.setAttribute('aria-expanded', $('nav').classList.toggle('visible'))
 }
 if ($('.rail')) {
-  // Mean solar distance in millions of km, orbital period, diameter in km, and tint.
   const worlds = [
     ['Mercury',58,'88 days','4,879','#b8ac9c','The smallest planet races around the Sun faster than any other, across a sky with almost no atmosphere.'],
     ['Venus',108,'225 days','12,104','#ffc785','A thick blanket of clouds hides a volcanic landscape on the hottest planet in the solar system.'],
@@ -920,9 +908,6 @@ if($('form')) $('form').onsubmit = event=>{
   location.href = 'mailto:?subject='+encodeURIComponent($('#subject').value)+'&body='+encodeURIComponent(body)
 }
 
-/* ===== Added for the single-file version: page switching =====
-   #home  #planets  #galaxies  #exploration  #gallery  #contact
-   #planets/mars opens the Planets page with Mars expanded. */
 const pageNames = ['home','planets','galaxies','exploration','gallery','contact']
 let homeAccent = ''
 function showPage(name) {
@@ -932,9 +917,9 @@ function showPage(name) {
     if (link.hash === '#' + name) link.setAttribute('aria-current','page')
     else link.removeAttribute('aria-current')
   })
-  // Home had no footer in index.html; every other page did.
+ 
   $('#site-footer').hidden = name === 'home'
-  // Keep the selected planet's colour on Home; other pages use the default accent.
+ 
   if (name === 'home') {
     if (homeAccent) document.body.style.setProperty('--accent', homeAccent)
   } else {

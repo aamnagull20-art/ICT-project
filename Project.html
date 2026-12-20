@@ -1,0 +1,969 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home · Cosmic World</title>
+<!--
+  Cosmic World — single-file version
+  Organised from: index.html, planets.html, galaxies.html, exploration.html,
+                  gallery.html, contact.html, style.css, site.js
+  1. <style>  = style.css
+  2. <header> = shared header (was repeated in every page, kept once)
+  3. <main>   = the six pages, one .page block each; nav links switch pages
+  4. <footer> = shared footer (Home originally had none, so it hides there)
+  5. <script> = site.js, plus a small page-switching router at the end
+  Note: images are still loaded from the images/ folder next to this file.
+-->
+<style>
+/* ================= style.css ================= */
+*{box-sizing:border-box}
+body{overflow-x:clip;--accent:#ff915f;margin:auto;width:min(88%,1380px);background:#08090e url(images/stars.svg);color:#faf9f7;font:16px Arial,sans-serif;color-scheme:dark}
+button,input,textarea{font:inherit;color:inherit}
+button,a,summary{cursor:pointer;transition:.2s}
+button{background:none;border:0;padding:0}
+a{text-decoration:none;color:inherit}
+a:hover,nav [aria-current],button:hover,summary:hover h3,details[open] h3{color:var(--accent)}
+header,nav,.brand,.controls,.label,.stats,footer{display:flex;align-items:center}
+header,footer{justify-content:space-between;padding:24px 0;border-bottom:1px solid #ffffff24}
+.brand{gap:11px;font-size:19px;font-weight:bold;text-transform:uppercase;letter-spacing:2px}
+nav{gap:clamp(20px,3vw,55px);font-size:15px;color:#cbcbd1}
+nav a:last-child,.controls button{border:1px solid #ffffff4d;border-radius:40px;padding:12px 23px}
+nav a:hover,.controls button:hover{border-color:var(--accent)}
+.menu{display:none}
+.stage{position:relative;display:flex;align-items:center;min-height:max(550px,calc(100svh - 307px),42vw);padding:46px 0}
+.copy{width:46%;z-index:1}
+.label,.stats{font: bold 12px Arial;letter-spacing:3px;text-transform:uppercase;color:var(--accent);gap:16px}
+.label i,.selector .label:after,em{width:42px;height:1px;background:currentColor}
+.label b{opacity:.55}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(48px,6vw,96px);letter-spacing:-.055em;font-weight:500}
+.page-home h1{font-size:clamp(90px,10.4vw,172px);line-height:1.1;margin:14px 0 16px}
+.page-home h1.long{font-size:clamp(70px,8.5vw,140px)}
+p,li{color:#bebfc8;line-height:1.65}
+.copy p{max-width:460px;font-size:clamp(17px,1.35vw,21px)}
+.stats{margin:33px 0 38px;color:#aaaab3;letter-spacing:1.4px;font-size:10px;gap:0}
+.stats div+div{border-left:1px solid #ffffff35;padding-left:2vw;margin-left:2vw}
+strong{display:block;font-size:clamp(16px,1.5vw,23px);color:white;text-transform:none;letter-spacing:-.4px;margin-top:9px}
+.cta,form button{display:inline-block;padding:17px 28px;background:var(--accent);color:#12100f;font-weight:bold;border-radius:40px;white-space:pre}
+.cta:hover,form button:hover{background:white;color:black;transform:translateY(-2px)}
+.scene{position:absolute;right:3%;width:45%;aspect-ratio:1;isolation:isolate}
+.scene:before{content:"";position:absolute;inset:-20%;background:radial-gradient(closest-side,color-mix(in srgb,var(--accent) 35%,transparent),transparent)}
+.globe{position:absolute;inset:5%}
+.sphere{display:block;position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden}
+.sphere img{width:117%;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.rings img{width:100%}
+.rings{mix-blend-mode:screen}
+.orbit{position:absolute;inset:20% -11%;border:1px solid #ffffff40;border-radius:50%;transform:rotate(-34deg)}
+.orbit:before,.orbit:after{content:"";position:absolute;top:49%;left:-4px;width:7px;height:7px;background:var(--accent);border-radius:50%;box-shadow:0 0 12px var(--accent)}
+.orbit:after{left:auto;right:-4px}
+.controls{position:absolute;bottom:24px;right:0;gap:14px;font-size:13px;color:#aaa}
+.controls span{color:white}
+.controls button{padding:0;width:42px;height:42px;font-size:21px;color:white;background:#090a1088}
+.selector{padding:10px 0 30px}
+.selector .label{color:#bcbcc4;font-size:11px;margin-bottom:21px}
+.selector .label:after{content:"";flex:1;opacity:.25}
+.rail{display:grid;grid-template-columns:repeat(8,1fr);gap:12px}
+.rail button{display:grid;justify-items:center;gap:10px;background:#111219bd;border:1px solid #ffffff20;padding:14px 0;border-radius:15px;font-size:14px}
+.rail button:hover,.rail [aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,#090a10)}
+.rail .sphere{width:clamp(44px,4vw,68px)}
+.page:not(.page-home) section{margin:56px 0}
+.page:not(.page-home)>section:first-child{padding:52px 5%;background:linear-gradient(90deg,#0d0e16 18%,#08091488),url(images/galaxy.jpg) center/cover;border-radius:24px}
+section>p,section:first-child p{max-width:640px;margin-top:14px}
+[class$="-container"]:not(.contact-form-container){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:22px;margin-top:25px}
+[class$="-card"],.gallery-item,form,dialog{background:#101119;border:1px solid #ffffff24;border-radius:18px;overflow:hidden;padding:26px}
+h2{font-size:32px;letter-spacing:-1px}
+h3{font-size:23px;margin-bottom:10px}
+details[class]{align-self:start;padding:0}
+summary{list-style:none;padding:26px;display:flex;flex-direction:column}
+summary::-webkit-details-marker{display:none}
+summary p{min-height:3.3em}
+details [class$="-info"]{margin:0;padding:0 26px 26px}
+:focus-visible,details:has(summary:focus-visible){outline:2px solid var(--accent);outline-offset:4px}
+details summary:focus{outline:none}
+@media(max-width:360px){.galaxy-card summary h3{font-size:20px}.galaxy-card summary p{min-height:4.95em}}
+[class$="-card"]:not(details){display:flex;flex-direction:column}
+[class$="-card"]:not(details) p{flex:1}
+.gallery-item{display:flex;flex-direction:column;align-items:center}
+.gallery-item h3{margin:0}
+
+summary img,.gallery-item img{width:calc(100% + 52px);margin:-26px -26px 20px;object-fit:contain;background:black;height:230px;display:block;flex:none}
+.galaxy-card img,.gallery-item:nth-child(n+9) img{object-fit:cover}
+[class$="-card"] span{display:block;color:var(--accent);margin-top:20px}
+.learn-more:after{content:"Learn more  +"}
+[open] .learn-more:after{content:"Show less  −"}
+
+li strong{display:inline;font-size:inherit}
+ul{padding-left:18px}
+.gallery-item:hover,details:hover{border-color:var(--accent)}
+html:has(dialog[open]){overflow:hidden}
+dialog{padding:0;width:min(92vw,820px);max-width:none;max-height:94dvh;overflow:auto;color:white}
+dialog::backdrop{background:#020309df;backdrop-filter:blur(9px)}
+dialog img{display:block;width:100%;height:min(64dvh,84vw,620px);object-fit:contain;background:black}
+.viewer-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;gap:12px}
+.viewer-bar h2{font-size:clamp(18px,4vw,25px);letter-spacing:-.5px}
+.viewer-bar button{border:1px solid #ffffff40;border-radius:50%;width:44px;height:44px;flex:none;font-size:24px}
+.viewer-bar button:hover{border-color:var(--accent)}
+.count{color:#cbcbd1;font-variant-numeric:tabular-nums}
+form{display:grid;gap:14px;max-width:720px;margin:25px auto}
+.page-contact h2{text-align:center}
+input,textarea{padding:14px;border:1px solid #ffffff40;border-radius:10px;background:#090a10;width:100%}
+footer{border-top:1px solid #ffffff24;color:#aaa;font-size:14px}
+@media(max-width:950px){
+.menu{display:block;font-size:25px}
+nav{display:none;position:absolute;top:76px;right:6%;background:#14151f;padding:25px;z-index:5;border-radius:14px}
+nav.visible{display:flex;flex-direction:column}
+.rail{grid-template-columns:repeat(4,1fr)}
+.stats{letter-spacing:.5px}
+}
+@media(max-width:760px){
+header{padding:16px 0}
+.brand{font-size:16px}
+.stage{flex-direction:column;padding:12px 0 34px}
+.scene{position:relative;order:-1;width:min(70vw,340px);right:auto}
+.copy{width:100%;text-align:center}
+.label,.stats{justify-content:center}
+.label{font-size:10px;gap:10px}
+.label i{display:none}
+.page-home h1,.page-home h1.long{font-size:18vw;margin:8px 0}
+.copy p{font-size:16px;margin:auto}
+.controls{top:min(32vw,150px);bottom:auto;width:100%;justify-content:space-between}
+.controls span,em{display:none}
+.controls{font-size:0}
+.stats{margin:22px auto;font-size:9px}
+.stats div+div{padding-left:3vw;margin-left:3vw}
+.rail{gap:7px}
+.rail button{font-size:12px}
+.page:not(.page-home) section{margin:30px 0}
+.page:not(.page-home)>section:first-child{padding:30px 20px}
+h2{font-size:26px}
+}
+/* Added for the single-file version: only one page shows at a time. */
+.page[hidden]{display:none}
+
+</style>
+</head>
+<body>
+<header><a class="brand" href="#home"><svg width="43" height="40" viewBox="0 0 48 44" fill="none" aria-hidden="true"><circle cx="24" cy="22" r="15" fill="#ff9866"/><g transform="rotate(-34 24 22)"><ellipse cx="24" cy="22" rx="25" ry="6" stroke="#07080c" stroke-width="5"/><ellipse cx="24" cy="22" rx="25" ry="6" stroke="#ff9866" stroke-width="2"/></g><circle cx="40" cy="5" r="2" fill="white"/></svg>Cosmic World</a>
+<button class="menu" aria-expanded="false" aria-label="Toggle navigation">☰</button>
+<nav><a href="#home">Home</a>
+<a href="#planets">Planets</a>
+<a href="#galaxies">Galaxies</a>
+<a href="#exploration">Exploration</a>
+<a href="#gallery">Gallery</a>
+<a href="#contact">Contact ↗</a></nav></header>
+<main>
+    <!-- ===== index.html : Home page ===== -->
+    <div class="page page-home" data-page="home" data-title="Home · Cosmic World">
+<section class="stage">
+<div class="copy" aria-live="polite">
+<div class="label"><i></i> Solar System <b>/</b> <span id="number">04</span></div>
+<h1>Mars</h1><p id="intro"></p>
+<div class="stats"><div>Distance from Sun<strong></strong></div><div>Orbital period<strong></strong></div><div>Diameter<strong></strong></div></div>
+<a class="cta" href="#planets/mars">Explore Mars ↗</a>
+</div>
+<div class="scene"><div class="orbit"></div><div class="globe"></div></div>
+<div class="controls"><button aria-label="Previous planet">←</button><span>04</span><em></em>08<button aria-label="Next planet">→</button></div>
+</section>
+<section class="selector"><div class="label">Select planet</div><div class="rail"></div></section>
+    </div>
+    <!-- ===== planets.html : Planets page ===== -->
+    <div class="page page-planets" data-page="planets" data-title="Planets · Cosmic World" hidden>
+<section>
+    <h1>The Solar System</h1>
+
+    <p>
+        Our solar system is home to eight fascinating planets.
+        Each planet has its own unique features, atmosphere,
+        and mysteries waiting to be explored.
+    </p>
+</section>
+
+<section>
+    <h2>Explore the Planets</h2>
+    <p>Discover the fascinating worlds of our solar system.</p>
+    <div class="planet-container">
+        
+<details class="planet-card" id="mercury"><summary><img src="images/mercury.png" alt="Mercury">
+        <h3>Mercury</h3>
+        <p>The smallest planet and closest to the Sun.</p>
+        <span class="learn-more"></span>
+    </summary>
+
+    <div class="planet-info">
+        <h3>About Mercury</h3>
+
+        <p>
+            Mercury is the smallest planet in our solar system.
+            It is also the closest planet to the Sun.
+        </p>
+
+        <ul>
+            <li><strong>Position:</strong> First planet</li>
+            <li><strong>Type:</strong> Terrestrial planet</li>
+            <li><strong>Atmosphere:</strong> Very thin exosphere</li>
+            <li><strong>Special Feature:</strong> Extreme temperature changes</li>
+        </ul>
+    </div>
+</details>
+
+
+       
+<details class="planet-card" id="venus"><summary><img src="images/venus.png" alt="Venus">
+        <h3>Venus</h3>
+        <p>The hottest planet in our solar system.</p>
+        <span class="learn-more"></span>
+    </summary>
+
+    <div class="planet-info">
+        <h3>About Venus</h3>
+
+        <p>
+            Venus is the second planet from the Sun.
+            It has a very thick atmosphere that traps heat.
+        </p>
+
+        <ul>
+            <li><strong>Position:</strong> Second planet</li>
+            <li><strong>Type:</strong> Terrestrial planet</li>
+            <li><strong>Atmosphere:</strong> Mostly carbon dioxide</li>
+            <li><strong>Special Feature:</strong> Hottest planet in the solar system</li>
+        </ul>
+    </div>
+</details>
+
+<details class="planet-card" id="earth"><summary><img src="images/earth.png" alt="Earth">
+        <h3>Earth</h3>
+        <p>Our beautiful home planet.</p>
+        <span class="learn-more"></span>
+    </summary>
+
+    <div class="planet-info">
+        <h3>About Earth</h3>
+
+        <p>
+            Earth is the third planet from the Sun.
+            It is the only known planet that supports life.
+        </p>
+
+        <ul>
+            <li><strong>Position:</strong> Third planet</li>
+            <li><strong>Type:</strong> Terrestrial planet</li>
+            <li><strong>Surface:</strong> About 71% covered by water</li>
+            <li><strong>Special Feature:</strong> Supports life</li>
+        </ul>
+    </div>
+</details>
+
+        
+<details class="planet-card" id="mars"><summary><img src="images/mars.png" alt="Mars">
+        <h3>Mars</h3>
+        <p>The red planet, known for its dusty surface.</p>
+        <span class="learn-more"></span>
+    </summary>
+
+    <div class="planet-info">
+        <h3>About Mars</h3>
+
+        <p>
+            Mars is the fourth planet from the Sun.
+            It is called the Red Planet because of the iron
+            oxide (rust) on its surface.
+        </p>
+
+        <ul>
+            <li><strong>Position:</strong> Fourth planet</li>
+            <li><strong>Type:</strong> Terrestrial planet</li>
+            <li><strong>Moons:</strong> Two small moons</li>
+            <li><strong>Special Feature:</strong> Its reddish appearance</li>
+        </ul>
+    </div>
+</details>
+
+<details class="planet-card" id="jupiter"><summary><img src="images/jupiter.png" alt="Jupiter">
+        <h3>Jupiter</h3>
+        <p>The largest planet in our solar system.</p>
+        <span class="learn-more"></span>
+    </summary>
+
+    <div class="planet-info">
+        <h3>About Jupiter</h3>
+
+        <p>
+            Jupiter is the fifth planet from the Sun.
+            It is the largest planet in our solar system.
+        </p>
+
+        <ul>
+            <li><strong>Position:</strong> Fifth planet</li>
+            <li><strong>Type:</strong> Gas giant</li>
+            <li><strong>Atmosphere:</strong> Mostly hydrogen and helium</li>
+            <li><strong>Special Feature:</strong> Great Red Spot, a giant storm</li>
+        </ul>
+    </div>
+</details>
+
+        
+<details class="planet-card" id="saturn"><summary><img src="images/saturn.png" alt="Saturn">
+        <h3>Saturn</h3>
+        <p>The beautiful planet famous for its rings.</p>
+        <span class="learn-more"></span>
+    </summary>
+
+    <div class="planet-info">
+        <h3>About Saturn</h3>
+
+        <p>
+            Saturn is the sixth planet from the Sun.
+            It is famous for its beautiful ring system.
+        </p>
+
+        <ul>
+            <li><strong>Position:</strong> Sixth planet</li>
+            <li><strong>Type:</strong> Gas giant</li>
+            <li><strong>Atmosphere:</strong> Mostly hydrogen and helium</li>
+            <li><strong>Special Feature:</strong> Its large ring system</li>
+        </ul>
+    </div>
+</details>
+
+        
+<details class="planet-card" id="uranus"><summary><img src="images/uranus.png" alt="Uranus">
+        <h3>Uranus</h3>
+        <p>An icy planet that rotates on its side.</p>
+        <span class="learn-more"></span>
+    </summary>
+
+    <div class="planet-info">
+        <h3>About Uranus</h3>
+
+        <p>
+            Uranus is the seventh planet from the Sun.
+            It is an ice giant with a unique sideways rotation.
+        </p>
+
+        <ul>
+            <li><strong>Position:</strong> Seventh planet</li>
+            <li><strong>Type:</strong> Ice giant</li>
+            <li><strong>Atmosphere:</strong> Contains hydrogen, helium and methane</li>
+            <li><strong>Special Feature:</strong> Rotates on its side</li>
+        </ul>
+    </div>
+</details>
+
+
+
+<details class="planet-card" id="neptune"><summary><img src="images/neptune.png" alt="Neptune">
+        <h3>Neptune</h3>
+        <p>A distant blue planet with powerful winds.</p>
+        <span class="learn-more"></span>
+    </summary>
+
+    <div class="planet-info">
+        <h3>About Neptune</h3>
+
+        <p>
+            Neptune is the eighth and farthest planet from the Sun.
+            It is an ice giant known for its deep blue appearance.
+        </p>
+
+        <ul>
+            <li><strong>Position:</strong> Eighth planet</li>
+            <li><strong>Type:</strong> Ice giant</li>
+            <li><strong>Atmosphere:</strong> Mostly hydrogen, helium and methane</li>
+            <li><strong>Special Feature:</strong> Extremely strong winds</li>
+        </ul>
+    </div>
+</details>
+
+
+    </div>
+</section>
+    </div>
+    <!-- ===== galaxies.html : Galaxies page ===== -->
+    <div class="page page-galaxies" data-page="galaxies" data-title="Galaxies · Cosmic World" hidden>
+<section>
+
+    <h1>Galaxies</h1>
+
+        <p>
+            Explore the amazing collections of stars, planets,
+            gas and dust that make up our universe.
+            Every galaxy has its own beauty and mysteries.
+        </p>
+
+</section>
+
+
+    <section class="galaxy-container">
+
+       <details class="galaxy-card">
+
+    <summary>
+        <img src="images/milkyway.jpg" alt="Milky Way">
+
+        <h3>Milky Way</h3>
+
+        <p>Our home galaxy, containing billions of stars.</p>
+
+        <span class="learn-more"></span>
+    </summary>
+
+    <div class="galaxy-info">
+        <h3>About the Milky Way</h3>
+
+        <p>
+            The Milky Way is the galaxy where our Solar System
+            is located. It is a spiral galaxy with billions of stars.
+        </p>
+
+        <ul>
+            <li>Type: Spiral Galaxy</li>
+            <li>Our Solar System is located here.</li>
+            <li>It contains billions of stars.</li>
+        </ul>
+    </div>
+
+</details>
+
+        <details class="galaxy-card">
+
+    <summary>
+        <img src="images/andromeda.png" alt="Andromeda Galaxy">
+
+        <h3>Andromeda Galaxy</h3>
+
+        <p>The closest major galaxy to the Milky Way.</p>
+
+        <span class="learn-more"></span>
+    </summary>
+
+    <div class="galaxy-info">
+        <h3>About Andromeda</h3>
+
+        <p>
+            The Andromeda Galaxy is a large spiral galaxy
+            located near our Milky Way. It is one of the
+            brightest galaxies visible from Earth.
+        </p>
+
+        <ul>
+            <li>Type: Spiral Galaxy</li>
+            <li>It is the nearest major galaxy to the Milky Way.</li>
+            <li>It contains billions of stars.</li>
+        </ul>
+    </div>
+
+</details>
+
+       <details class="galaxy-card">
+
+    <summary>
+        <img src="images/whirlpool.jpg" alt="Whirlpool Galaxy">
+
+        <h3>Whirlpool Galaxy</h3>
+
+        <p>A beautiful spiral galaxy with a distinctive shape.</p>
+
+        <span class="learn-more"></span>
+    </summary>
+
+    <div class="galaxy-info">
+        <h3>About the Whirlpool Galaxy</h3>
+
+        <p>
+            The Whirlpool Galaxy is a famous spiral galaxy
+            known for its beautiful structure and bright center.
+            It is also interacting with a smaller nearby galaxy.
+        </p>
+
+        <ul>
+            <li>Type: Spiral Galaxy</li>
+            <li>It has a well-defined spiral structure.</li>
+            <li>It is also known as Messier 51 (M51).</li>
+        </ul>
+    </div>
+
+</details>
+
+    </section>
+<section>
+
+    <h2>Types of Galaxies</h2>
+
+    <p>
+        Galaxies come in different shapes and sizes.
+        Scientists mainly classify them into three types.
+    </p>
+
+    <div class="types-container">
+
+        <div class="type-card">
+            <h3>Spiral Galaxies</h3>
+            <p>
+                These galaxies have a central bulge and curved arms
+                that spiral outward. The Milky Way is an example.
+            </p>
+        </div>
+
+        <div class="type-card">
+            <h3>Elliptical Galaxies</h3>
+            <p>
+                These galaxies have a round or oval shape
+                and usually contain older stars.
+            </p>
+        </div>
+
+        <div class="type-card">
+            <h3>Irregular Galaxies</h3>
+            <p>
+                These galaxies do not have a regular shape
+                and often look unusual.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+<section>
+
+    <h2>Interesting Facts About Galaxies</h2>
+
+    <div class="facts-container">
+
+        <div class="fact-card">
+            <h3>Billions of Stars</h3>
+            <p>
+                A single galaxy can contain millions, billions,
+                or even trillions of stars.
+            </p>
+        </div>
+
+        <div class="fact-card">
+            <h3>Giant Black Holes</h3>
+            <p>
+                Many large galaxies have supermassive black holes
+                at their centers.
+            </p>
+        </div>
+
+        <div class="fact-card">
+            <h3>Moving Galaxies</h3>
+            <p>
+                Galaxies move through space and can interact
+                or even merge with one another.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+    </div>
+    <!-- ===== exploration.html : Exploration page ===== -->
+    <div class="page page-exploration" data-page="exploration" data-title="Exploration · Cosmic World" hidden>
+<section>
+
+        <h1>Journey Beyond Earth</h1>
+
+            <p>
+                Space exploration allows humans to discover
+                the mysteries of the universe. From the first
+                satellites to modern space missions, every
+                journey takes us closer to understanding space.
+            </p>
+
+    </section>
+    <section>
+
+    <h2>Famous Space Missions</h2>
+
+    <p>
+        Throughout history, several space missions have
+        helped humans explore and understand the universe.
+    </p>
+
+    <div class="mission-container">
+
+        <div class="mission-card">
+            <h3>Apollo 11</h3>
+            <p>
+                In 1969, Apollo 11 successfully carried the
+                first humans to walk on the Moon.
+            </p>
+            <span>Year: 1969</span>
+        </div>
+
+        <div class="mission-card">
+            <h3>Voyager 1</h3>
+            <p>
+                Voyager 1 was launched to study the outer
+                planets and is now exploring interstellar space.
+            </p>
+            <span>Year: 1977</span>
+        </div>
+
+        <div class="mission-card">
+            <h3>Mars Perseverance</h3>
+            <p>
+                NASA's Perseverance rover explores Mars
+                and searches for signs of ancient life.
+            </p>
+            <span>Year: 2020</span>
+        </div>
+
+    </div>
+
+</section>
+<section>
+
+    <h2>Famous Space Telescopes</h2>
+
+    <p>
+        Space telescopes help scientists observe distant stars,
+        galaxies, planets and other objects in the universe.
+    </p>
+
+    <div class="telescope-container">
+
+        <div class="telescope-card">
+            <h3>Hubble Space Telescope</h3>
+
+            <p>
+                Launched in 1990, Hubble has captured
+                amazing images of distant galaxies,
+                nebulae and stars.
+            </p>
+
+            <span>Launched: 1990</span>
+        </div>
+
+        <div class="telescope-card">
+            <h3>James Webb Space Telescope</h3>
+
+            <p>
+                Launched in 2021, James Webb observes
+                the universe using infrared light and
+                helps scientists study distant galaxies.
+            </p>
+
+            <span>Launched: 2021</span>
+        </div>
+
+    </div>
+
+</section>
+<section>
+
+    <h2>The Future of Space Exploration</h2>
+
+    <p>
+        The future of space exploration is full of exciting
+        possibilities. Scientists are working on new missions
+        to explore the Moon, Mars and distant parts of space.
+    </p>
+
+    <div class="future-container">
+
+        <div class="future-card">
+            <h3>Moon Exploration</h3>
+            <p>
+                Future missions aim to explore more areas
+                of the Moon and support long-term human presence.
+            </p>
+        </div>
+
+        <div class="future-card">
+            <h3>Mars Missions</h3>
+            <p>
+                Scientists are studying Mars to understand
+                its environment and prepare for future exploration.
+            </p>
+        </div>
+
+        <div class="future-card">
+            <h3>Deep Space Discovery</h3>
+            <p>
+                Advanced telescopes and spacecraft will help
+                us discover more about distant galaxies and stars.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+    </div>
+    <!-- ===== gallery.html : Gallery page ===== -->
+    <div class="page page-gallery" data-page="gallery" data-title="Gallery · Cosmic World" hidden>
+<section>
+
+        <h1>Space Gallery</h1>
+
+        <p>
+            Select a planet or galaxy for a closer look.
+        </p>
+
+    </section>
+    <section>
+
+    <div class="gallery-container">
+
+        <button class="gallery-item">
+            <img src="images/mercury.png" alt="Mercury">
+            <h3>Mercury</h3>
+        </button>
+
+        <button class="gallery-item">
+            <img src="images/venus.png" alt="Venus">
+            <h3>Venus</h3>
+        </button>
+
+        <button class="gallery-item">
+            <img src="images/earth.png" alt="Earth">
+            <h3>Earth</h3>
+        </button>
+
+        <button class="gallery-item">
+            <img src="images/mars.png" alt="Mars">
+            <h3>Mars</h3>
+        </button>
+
+        <button class="gallery-item">
+            <img src="images/jupiter.png" alt="Jupiter">
+            <h3>Jupiter</h3>
+        </button>
+
+        <button class="gallery-item">
+            <img src="images/saturn.png" alt="Saturn">
+            <h3>Saturn</h3>
+        </button>
+
+        <button class="gallery-item">
+            <img src="images/uranus.png" alt="Uranus">
+            <h3>Uranus</h3>
+        </button>
+
+        <button class="gallery-item">
+            <img src="images/neptune.png" alt="Neptune">
+            <h3>Neptune</h3>
+        </button>
+
+        <button class="gallery-item">
+            <img src="images/andromeda.png" alt="Andromeda Galaxy">
+            <h3>Andromeda Galaxy</h3>
+        </button>
+
+        <button class="gallery-item">
+            <img src="images/milkyway.jpg" alt="Milky Way">
+            <h3>Milky Way</h3>
+        </button>
+
+        <button class="gallery-item">
+            <img src="images/whirlpool.jpg" alt="Whirlpool Galaxy">
+            <h3>Whirlpool Galaxy</h3>
+        </button>
+
+    </div>
+
+</section><dialog aria-labelledby="caption">
+  <div class="viewer-bar">
+    <h2 id="caption" aria-live="polite"></h2>
+    <button class="close" aria-label="Close image" autofocus>×</button>
+  </div>
+  <img alt="">
+  <div class="viewer-bar">
+    <button class="previous" aria-label="Previous image">←</button>
+    <span class="count"></span>
+    <button class="next" aria-label="Next image">→</button>
+  </div>
+</dialog>
+    </div>
+    <!-- ===== contact.html : Contact page ===== -->
+    <div class="page page-contact" data-page="contact" data-title="Contact · Cosmic World" hidden>
+<section>
+
+        <h1>Get in Touch</h1>
+
+        <p>
+            Have questions about the universe?
+            We'd love to hear from you!
+            Let's explore
+            the wonders of space together.
+        </p>
+
+    </section>
+
+<section>
+
+    <div class="contact-form-container">
+
+        <h2>Write a message</h2>
+
+        <form>
+
+            <label for="name">Your Name</label>
+            <input type="text" id="name" placeholder="Enter your name" required>
+
+            <label for="email">Your Email</label>
+            <input type="email" id="email" placeholder="Enter your email" required>
+
+            <label for="subject">Subject</label>
+            <input type="text" id="subject" placeholder="Enter subject" required>
+
+            <label for="message">Your Message</label>
+            <textarea id="message" rows="5" placeholder="Write your message..." required></textarea>
+
+            <button type="submit">Create email draft ↗</button>
+
+        <p>Opens your email app. Add the recipient before sending.</p></form>
+
+    </div>
+
+</section>
+    </div>
+</main>
+<footer id="site-footer" hidden>© 2026 Cosmic World <a href="#">Back to top ↑</a></footer>
+<script>
+/* ================= site.js ================= */
+const $ = selector => document.querySelector(selector)
+$('.menu').onclick = event => {
+  event.currentTarget.setAttribute('aria-expanded', $('nav').classList.toggle('visible'))
+}
+if ($('.rail')) {
+  // Mean solar distance in millions of km, orbital period, diameter in km, and tint.
+  const worlds = [
+    ['Mercury',58,'88 days','4,879','#b8ac9c','The smallest planet races around the Sun faster than any other, across a sky with almost no atmosphere.'],
+    ['Venus',108,'225 days','12,104','#ffc785','A thick blanket of clouds hides a volcanic landscape on the hottest planet in the solar system.'],
+    ['Earth',150,'365 days','12,742','#71baff','Oceans cover most of our blue planet, the only world where we know life has taken hold.'],
+    ['Mars',228,'687 days','6,779','#ff915f','The Red Planet. A cold desert world of towering volcanoes, vast canyons and traces of ancient rivers.'],
+    ['Jupiter',779,'11.9 years','139,820','#ffb580','A giant striped with clouds, Jupiter hosts a storm larger than Earth in its southern hemisphere.'],
+    ['Saturn',1434,'29.5 years','116,460','#efcf91','Countless pieces of ice and rock form the bright rings that surround this pale gold gas giant.'],
+    ['Uranus',2871,'84 years','50,724','#6ce4ee','This ice giant spins on its side, giving its poles decades of continuous daylight and darkness.'],
+    ['Neptune',4495,'165 years','49,244','#84adff','Far from the Sun, powerful winds sweep clouds across the blue face of the outermost planet.']
+  ]
+  const ball = ([name]) =>
+    `<span class="sphere${name==='Saturn'?' rings':''}"><img alt="${name}" src="images/${name.toLowerCase()}.png"></span>`
+  let current
+  function show(index) {
+    current = (index+8)%8
+    const world = worlds[current]
+    const [name,distance,period,size,color,description] = world
+    document.body.style.setProperty('--accent',color)
+    $('.page-home h1').textContent = name
+    $('.page-home h1').classList.toggle('long',name.length>5); $('#intro').textContent = description
+    $('.controls span').textContent = $('#number').textContent = '0'+(current+1)
+    $('.globe').innerHTML = ball(world)
+    $('.cta').textContent = 'Explore '+name+'  ↗'
+    $('.cta').href = '#planets/'+name.toLowerCase()
+    const stats = [distance+'M km', period, size+' km']
+    document.querySelectorAll('.stats strong').forEach((el,i)=>el.textContent=stats[i])
+    document.querySelectorAll('.rail button').forEach((el,i)=>el.setAttribute('aria-pressed',i===current))
+  }
+  worlds.forEach((world,i)=>{
+    const button = document.createElement('button')
+    button.innerHTML = ball(world)+world[0]
+    button.querySelector('img').alt = ''
+    button.onclick = ()=>show(i)
+    $('.rail').append(button)
+  })
+  $('.controls button').onclick = ()=>show(current-1)
+  $('.controls button:last-child').onclick = ()=>show(current+1)
+  document.addEventListener('keydown',e=>{
+    if (e.altKey || e.ctrlKey || e.metaKey || $('.page-home').hidden || $('dialog')?.open) return
+    if(e.key==='ArrowLeft') show(current-1)
+    if(e.key==='ArrowRight') show(current+1)
+  })
+  show(3)
+}
+function openPlanet() {
+  const item = document.getElementById(location.hash.slice(1).split('/')[1] || location.hash.slice(1))
+  if(item?.matches('details')) {
+    item.open = true
+    item.scrollIntoView({block:'center'})
+  }
+}
+if (document.querySelector("details[id]")) {
+  openPlanet()
+  window.addEventListener("hashchange",openPlanet)
+}
+const modal = $('dialog')
+if (modal) {
+  const photos = [...document.querySelectorAll('.gallery-item img')]
+  let selected = 0
+  function display(index) {
+    selected = (index + photos.length) % photos.length
+    const photo = photos[selected]
+    $('dialog img').src = photo.src
+    $('dialog img').alt = photo.alt
+    $('#caption').textContent = photo.alt
+    $('.count').textContent = (selected + 1) + ' / ' + photos.length
+  }
+  photos.forEach((photo,index) => {
+    photo.closest('button').onclick = () => {
+      display(index)
+      modal.showModal()
+    }
+  })
+  $('.close').onclick = () => modal.close()
+  $('.previous').onclick = () => display(selected - 1)
+  $('.next').onclick = () => display(selected + 1)
+  modal.onkeydown = event => {
+    if (event.key === 'ArrowLeft') display(selected - 1)
+    if (event.key === 'ArrowRight') display(selected + 1)
+  }
+  modal.onclick = event => {
+    if (event.target === modal) modal.close()
+  }
+}
+if($('form')) $('form').onsubmit = event=>{
+  event.preventDefault()
+  const body = $('#message').value+'\n\n'+$('#name').value+'\n'+$('#email').value
+  location.href = 'mailto:?subject='+encodeURIComponent($('#subject').value)+'&body='+encodeURIComponent(body)
+}
+
+/* ===== Added for the single-file version: page switching =====
+   #home  #planets  #galaxies  #exploration  #gallery  #contact
+   #planets/mars opens the Planets page with Mars expanded. */
+const pageNames = ['home','planets','galaxies','exploration','gallery','contact']
+let homeAccent = ''
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(page => page.hidden = page.dataset.page !== name)
+  document.title = document.querySelector(`[data-page="${name}"]`).dataset.title
+  document.querySelectorAll('nav a').forEach(link => {
+    if (link.hash === '#' + name) link.setAttribute('aria-current','page')
+    else link.removeAttribute('aria-current')
+  })
+  // Home had no footer in index.html; every other page did.
+  $('#site-footer').hidden = name === 'home'
+  // Keep the selected planet's colour on Home; other pages use the default accent.
+  if (name === 'home') {
+    if (homeAccent) document.body.style.setProperty('--accent', homeAccent)
+  } else {
+    homeAccent = document.body.style.getPropertyValue('--accent') || homeAccent
+    document.body.style.removeProperty('--accent')
+  }
+  $('nav').classList.remove('visible')
+  $('.menu').setAttribute('aria-expanded','false')
+}
+function applyRoute() {
+  const [name, detail] = location.hash.slice(1).split('/')
+  if (pageNames.includes(name)) {
+    showPage(name)
+    if (detail) openPlanet()
+    else window.scrollTo(0,0)
+  } else if (document.getElementById(name)?.matches('details')) {
+    showPage('planets')   // old-style link, e.g. #mars
+    openPlanet()
+  } else {
+    showPage('home')
+    window.scrollTo(0,0)
+  }
+}
+window.addEventListener('hashchange', applyRoute)
+$('#site-footer a').onclick = event => {
+  event.preventDefault()
+  window.scrollTo({top:0, behavior:'smooth'})
+}
+applyRoute()
+</script>
+</body>
+</html>
